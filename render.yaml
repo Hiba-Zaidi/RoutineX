@@ -1,0 +1,29 @@
+# Render Blueprint: https://render.com/docs/blueprint-spec
+# Deploy this repo → New Blueprint → branch `main` → path `render.yaml`
+#
+# After the first deploy, open the web service → Environment:
+# - Set DATABASE_URL to your Postgres connection string (Supabase, Render Postgres, etc.).
+# - JWT_SECRET is auto-generated unless you override it in the dashboard.
+version: "1"
+
+services:
+  - type: web
+    name: routinex-backend
+    runtime: node
+    plan: free
+    region: oregon
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "20.18.0"
+      - key: PGSSLMODE
+        value: require
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRE
+        value: 7d
