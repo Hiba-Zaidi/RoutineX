@@ -3,7 +3,7 @@ import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 const navItems = [
-  { path: '/', icon: '⊞', label: 'Dashboard' },
+  { path: '/dashboard', icon: '⊞', label: 'Dashboard' },
   { path: '/courses', icon: '📚', label: 'Courses' },
   { path: '/planner', icon: '📅', label: 'Planner' },
   { path: '/progress', icon: '📊', label: 'Progress' },
@@ -84,7 +84,7 @@ const Sidebar = () => {
             <NavLink
               key={path}
               to={path}
-              end={path === '/'}
+              end={path === '/dashboard'}
               style={({ isActive }) => ({
                 display: 'flex', alignItems: 'center', gap: 12,
                 padding: '10px 12px',

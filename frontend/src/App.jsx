@@ -6,6 +6,7 @@ import './index.css';
 
 import Login from './pages/Login';
 import Signup from './pages/Signup';
+import Landing from './pages/Landing';
 import Dashboard from './pages/Dashboard';
 import Courses from './pages/Courses';
 import Planner from './pages/Planner';
@@ -43,7 +44,8 @@ const App = () => (
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
-        <Route path="/" element={<PrivateRoute><AppLayout><Dashboard /></AppLayout></PrivateRoute>} />
+        <Route path="/" element={<Landing />} />
+        <Route path="/dashboard" element={<PrivateRoute><AppLayout><Dashboard /></AppLayout></PrivateRoute>} />
         <Route path="/courses" element={<PrivateRoute><AppLayout><Courses /></AppLayout></PrivateRoute>} />
         <Route path="/planner" element={<PrivateRoute><AppLayout><Planner /></AppLayout></PrivateRoute>} />
         <Route path="/progress" element={<PrivateRoute><AppLayout><Progress /></AppLayout></PrivateRoute>} />
