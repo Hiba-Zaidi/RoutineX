@@ -195,6 +195,17 @@ const Courses = () => {
     setProgressCourse(null);
   };
 
+  const platformPriority = (platform) => {
+    if (platform === 'YouTube') return 0;
+    if (platform === 'Udemy') return 1;
+    if (platform === 'Coursera') return 2;
+    return 3;
+  };
+
+  const topResources = [...courses]
+    .sort((a, b) => platformPriority(a.platform) - platformPriority(b.platform) || b.createdAt.localeCompare(a.createdAt))
+    .slice(0, 3);
+
   const filtered = courses.filter(c => {
     const matchStatus = filter === 'all' || c.status === filter;
     const matchSearch = c.title.toLowerCase().includes(search.toLowerCase()) || c.category.toLowerCase().includes(search.toLowerCase());
@@ -203,6 +214,36 @@ const Courses = () => {
 
   return (
     <div>
+      {topResources.length > 0 && (
+        <section style={{ marginBottom: 36 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 12, marginBottom: 18 }}>
+            <div>
+              <h2 style={{ fontSize: 22, marginBottom: 6 }}>Top Resources</h2>
+              <p style={{ color: 'var(--text2)', maxWidth: 540 }}>Top YouTube courses are surfaced first, with other platform content featured alongside. Focus on the next three courses and track progress with planner reminders.</p>
+            </div>
+            <span className="badge badge-purple" style={{ alignSelf: 'center' }}>Up to 3 active courses</span>
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(260px,1fr))', gap: 18 }}>
+            {topResources.map(course => (
+              <div key={course._id} className="card" style={{ padding: 18, minHeight: 220, display: 'flex', flexDirection: 'column', gap: 12, cursor: 'grab' }} draggable>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+                  <div>
+                    <div style={{ fontSize: 14, color: 'var(--text2)', marginBottom: 6 }}>Featured</div>
+                    <h3 style={{ fontSize: 18, margin: 0 }}>{course.title}</h3>
+                  </div>
+                  <span className={`badge badge-${course.platform === 'YouTube' ? 'red' : course.platform === 'Udemy' ? 'yellow' : 'blue'}`}>{course.platform}</span>
+                </div>
+                <p style={{ color: 'var(--text2)', fontSize: 13, lineHeight: 1.6, flex: 1 }}>{course.description || 'Quick access to your next learning resource.'}</p>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
+                  <button className="btn btn-secondary" onClick={() => setProgressCourse(course)} style={{ flex: 1, justifyContent: 'center', fontSize: 13 }}>Update progress</button>
+                  <a href={course.url || '#'} target="_blank" rel="noreferrer" className="btn btn-primary" style={{ flex: 1, justifyContent: 'center', fontSize: 13 }}>Open course</a>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 28, flexWrap: 'wrap', gap: 16 }}>
         <div className="page-header" style={{ margin: 0 }}>
           <h1>My Courses</h1>

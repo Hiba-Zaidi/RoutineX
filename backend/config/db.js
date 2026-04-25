@@ -76,6 +76,20 @@ const initDb = async () => {
       CONSTRAINT planner_repeat_check CHECK (repeat IN ('none', 'daily', 'weekly'))
     );
   `);
+
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS contacts (
+      id SERIAL PRIMARY KEY,
+      user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+      name TEXT NOT NULL,
+      email TEXT NOT NULL,
+      phone TEXT NOT NULL,
+      subject TEXT NOT NULL DEFAULT 'General inquiry',
+      message TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'new',
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+  `);
 };
 
 module.exports = { pool, initDb };

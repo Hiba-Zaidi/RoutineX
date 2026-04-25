@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
 
 :root {
   --bg: #0a0a0f;
@@ -25,8 +25,8 @@
   --radius-lg: 20px;
   --shadow: 0 4px 24px rgba(0,0,0,0.4);
   --shadow-accent: 0 0 40px rgba(124, 92, 252, 0.2);
-  --font-display: 'Syne', sans-serif;
-  --font-body: 'DM Sans', sans-serif;
+  --font-display: 'Inter', sans-serif;
+  --font-body: 'Inter', sans-serif;
   --transition: all 0.2s cubic-bezier(0.4,0,0.2,1);
 }
 
@@ -36,12 +36,16 @@
   box-sizing: border-box;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-body);
-  font-size: 15px;
-  line-height: 1.6;
+  font-size: 15.5px;
+  line-height: 1.7;
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
 }
@@ -84,13 +88,28 @@ input, textarea, select {
   margin-left: 260px;
   padding: 32px;
   min-height: 100vh;
+  transition: margin-left 0.3s ease;
+}
+
+@media (max-width: 1024px) {
+  .main-content {
+    margin-left: 240px;
+    padding: 24px;
+  }
 }
 
 @media (max-width: 768px) {
   .main-content {
     margin-left: 0;
     padding: 16px;
-    padding-bottom: 80px;
+    padding-bottom: 100px; /* Extra space for mobile menu button */
+  }
+}
+
+@media (max-width: 480px) {
+  .main-content {
+    padding: 12px;
+    padding-bottom: 100px;
   }
 }
 
@@ -107,6 +126,19 @@ input, textarea, select {
   border-color: var(--border2);
 }
 
+@media (max-width: 768px) {
+  .card {
+    padding: 16px;
+    border-radius: var(--radius);
+  }
+}
+
+@media (max-width: 480px) {
+  .card {
+    padding: 12px;
+  }
+}
+
 /* Buttons */
 .btn {
   display: inline-flex;
@@ -118,6 +150,14 @@ input, textarea, select {
   font-weight: 500;
   transition: var(--transition);
   white-space: nowrap;
+  justify-content: center;
+}
+
+@media (max-width: 480px) {
+  .btn {
+    padding: 8px 16px;
+    font-size: 13px;
+  }
 }
 
 .btn-primary {
@@ -329,11 +369,20 @@ textarea.input {
 .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
 
+@media (max-width: 1200px) {
+  .grid-4 { grid-template-columns: repeat(3, 1fr); }
+}
+
 @media (max-width: 1024px) {
   .grid-4 { grid-template-columns: repeat(2, 1fr); }
   .grid-3 { grid-template-columns: repeat(2, 1fr); }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 768px) {
   .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; }
+  .grid-4, .grid-3, .grid-2 { gap: 12px; }
+}
+
+@media (max-width: 480px) {
+  .grid-4, .grid-3, .grid-2 { gap: 8px; }
 }

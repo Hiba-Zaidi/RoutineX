@@ -39,7 +39,14 @@ router.get('/', async (req, res) => {
       where += ` AND category = $${values.length}`;
     }
 
-    const { rows } = await pool.query(`SELECT * FROM courses ${where} ORDER BY created_at DESC`, values);
+    const { rows } = await pool.query(`
+      SELECT * FROM courses ${where}
+      ORDER BY
+        CASE WHEN platform = 'YouTube' THEN 0
+             WHEN platform = 'Udemy' THEN 1
+             WHEN platform = 'Coursera' THEN 2
+             ELSE 3 END,
+        created_at DESC`, values);
     const courses = rows.map(mapCourse);
     res.json({ success: true, count: courses.length, courses });
   } catch (err) {

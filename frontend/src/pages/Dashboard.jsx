@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
 import { format } from 'date-fns';
+import ReminderSettings from '../components/ReminderSettings';
 
 const StatCard = ({ icon, label, value, color, sub }) => (
   <div className="card" style={{ position: 'relative', overflow: 'hidden' }}>
@@ -199,6 +200,11 @@ const Dashboard = () => {
           </div>
         </div>
       )}
+
+      {/* Learning Reminders */}
+      <div style={{ marginTop: 32 }}>
+        <ReminderSettings />
+      </div>
     </div>
   );
 };

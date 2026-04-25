@@ -16,7 +16,7 @@ const Signup = () => {
     setLoading(true);
     try {
       await signup(form.name, form.email, form.password);
-      toast.success('Account created! Welcome to RoutineX 🚀');
+      toast.success('Account created! Check your email for a welcome message 🚀');
       navigate('/dashboard');
     } catch (err) {
       toast.error(err.response?.data?.message || 'Signup failed');

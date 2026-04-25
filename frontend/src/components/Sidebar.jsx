@@ -21,41 +21,60 @@ const Sidebar = () => {
 
   return (
     <>
-      {/* Mobile toggle */}
+      {/* Mobile overlay */}
+      {mobileOpen && window.innerWidth <= 768 && (
+        <div
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            background: 'rgba(0, 0, 0, 0.5)',
+            zIndex: 99,
+            backdropFilter: 'blur(2px)',
+          }}
+          onClick={() => setMobileOpen(false)}
+        />
+      )}
       <button
         onClick={() => setMobileOpen(!mobileOpen)}
         style={{
-          display: 'none',
+          display: window.innerWidth <= 768 ? 'flex' : 'none',
           position: 'fixed',
-          bottom: 20,
-          right: 20,
+          bottom: window.innerWidth <= 480 ? 16 : 20,
+          right: window.innerWidth <= 480 ? 16 : 20,
           zIndex: 200,
-          width: 52,
-          height: 52,
+          width: window.innerWidth <= 480 ? 48 : 52,
+          height: window.innerWidth <= 480 ? 48 : 52,
           borderRadius: '50%',
           background: 'var(--accent)',
           color: 'white',
-          fontSize: 22,
+          fontSize: window.innerWidth <= 480 ? 20 : 22,
           alignItems: 'center',
           justifyContent: 'center',
           boxShadow: '0 0 30px var(--accent-glow)',
+          border: 'none',
+          cursor: 'pointer',
         }}
         className="mobile-menu-btn"
       >
-        ☰
+      >
+        {mobileOpen ? '✕' : '☰'}
       </button>
 
       <aside style={{
         position: 'fixed',
         left: 0, top: 0, bottom: 0,
-        width: 260,
+        width: window.innerWidth <= 1024 ? 240 : 260,
         background: 'var(--bg2)',
         borderRight: '1px solid var(--border)',
         display: 'flex',
         flexDirection: 'column',
-        padding: '24px 16px',
+        padding: window.innerWidth <= 768 ? '20px 12px' : '24px 16px',
         zIndex: 100,
         transition: 'transform 0.3s ease',
+        transform: window.innerWidth <= 768 && !mobileOpen ? 'translateX(-100%)' : 'translateX(0)',
       }}>
         {/* Logo */}
         <div style={{ padding: '0 8px 24px', borderBottom: '1px solid var(--border)', marginBottom: 24 }}>
@@ -107,6 +126,7 @@ const Sidebar = () => {
                   e.currentTarget.style.color = '';
                 }
               }}
+              onClick={() => window.innerWidth <= 768 && setMobileOpen(false)}
             >
               <span style={{ fontSize: 18 }}>{icon}</span>
               {label}

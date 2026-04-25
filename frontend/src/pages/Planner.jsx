@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import axios from 'axios';
 import toast from 'react-hot-toast';
 import { format, addDays, startOfWeek, isSameDay, parseISO } from 'date-fns';
@@ -132,6 +132,9 @@ const Planner = () => {
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
   const [editTask, setEditTask] = useState(null);
+  const [remindersEnabled, setRemindersEnabled] = useState(false);
+  const [notificationAllowed, setNotificationAllowed] = useState(false);
+  const reminderQueue = useRef(new Set());
 
   const weekStart = startOfWeek(selectedDate, { weekStartsOn: 1 });
   const weekDays = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
@@ -159,6 +162,63 @@ const Planner = () => {
   }, []);
 
   useEffect(() => { fetchTasks(); }, [selectedDate, view]);
+
+  const playReminderSound = () => {
+    if (!window.AudioContext && !window.webkitAudioContext) return;
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    const audioCtx = new AudioContext();
+    const oscillator = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    oscillator.type = 'sine';
+    oscillator.frequency.setValueAtTime(440, audioCtx.currentTime);
+    gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+    oscillator.connect(gain);
+    gain.connect(audioCtx.destination);
+    oscillator.start();
+    oscillator.stop(audioCtx.currentTime + 0.18);
+  };
+
+  const checkReminders = () => {
+    if (!remindersEnabled || !notificationAllowed) return;
+    const now = new Date();
+    tasks.forEach(task => {
+      if (!task.startTime || task.completed) return;
+      const taskDate = new Date(`${task.date}T${task.startTime}`);
+      const diffSeconds = (taskDate - now) / 1000;
+      if (diffSeconds > 0 && diffSeconds <= 60 && !reminderQueue.current.has(task._id)) {
+        reminderQueue.current.add(task._id);
+        if (window.Notification) {
+          new Notification('RoutineX reminder', {
+            body: `${task.title} starts at ${task.startTime}. Open your planner to stay on track.`,
+          });
+        }
+        playReminderSound();
+      }
+    });
+  };
+
+  useEffect(() => {
+    if (!remindersEnabled || !notificationAllowed) return;
+    const interval = window.setInterval(checkReminders, 30 * 1000);
+    checkReminders();
+    return () => window.clearInterval(interval);
+  }, [remindersEnabled, notificationAllowed, tasks]);
+
+  const toggleReminders = async () => {
+    if (!('Notification' in window)) {
+      toast.error('Notifications are not supported in this browser.');
+      return;
+    }
+    const permission = await Notification.requestPermission();
+    if (permission !== 'granted') {
+      setNotificationAllowed(false);
+      toast.error('Please allow browser notifications to receive reminders.');
+      return;
+    }
+    setNotificationAllowed(true);
+    setRemindersEnabled(true);
+    toast.success('Reminders enabled. We will notify you when tasks are about to start.');
+  };
 
   const toggleComplete = async (id) => {
     try {
@@ -196,7 +256,10 @@ const Planner = () => {
           <h1>Planner</h1>
           <p>{view === 'day' ? format(selectedDate, 'EEEE, MMMM d') : `Week of ${format(weekStart, 'MMM d')}`}</p>
         </div>
-        <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+        <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+          <button className={`btn ${remindersEnabled ? 'btn-primary' : 'btn-secondary'}`} onClick={toggleReminders} style={{ minWidth: 160 }}>
+            {remindersEnabled ? 'Reminders on' : 'Enable reminders'}
+          </button>
           <div style={{ display: 'flex', background: 'var(--bg3)', borderRadius: 'var(--radius)', padding: 3, border: '1px solid var(--border)' }}>
             {['day', 'week'].map(v => (
               <button key={v} onClick={() => setView(v)}

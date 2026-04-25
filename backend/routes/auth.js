@@ -4,6 +4,7 @@ const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
 const { pool } = require('../config/db');
 const { protect } = require('../middleware/auth');
+const { sendWelcomeEmail } = require('../utils/emailService');
 
 const signToken = (id) => jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: process.env.JWT_EXPIRE });
 const mapUser = (row) => ({
@@ -36,10 +37,16 @@ router.post('/signup', async (req, res) => {
     const user = rows[0];
     const token = signToken(user.id);
 
+    // Send welcome email asynchronously (don't wait for it to complete)
+    sendWelcomeEmail(user.email, user.name).catch(err =>
+      console.error('Failed to send welcome email:', err)
+    );
+
     res.status(201).json({
       success: true,
       token,
       user: mapUser(user),
+      message: 'Account created successfully! Check your email for a welcome message.',
     });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
